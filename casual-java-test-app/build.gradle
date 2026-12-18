@@ -12,7 +12,7 @@ buildscript {
 }
 
 plugins {
-  id("org.sonarqube") version "4.4.1.3373"
+    id "org.sonarqube" version "7.2.3.7755"
 }
 
 defaultTasks 'build'
@@ -21,14 +21,14 @@ sonarqube {
     properties {
         properties["sonar.host.url"] = 'http://localhost:9000'
         properties["sonar.verbose"] = "true"
-        properties['sonar.java.source'] = 8
+        properties['sonar.java.source'] = 21
     }
 }
 
 allprojects{
   tasks.withType(JavaCompile) { 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
     options.compilerArgs << "-Xlint:all" << "-Werror"
   }
   repositories {
@@ -48,31 +48,32 @@ allprojects{
 subprojects{
   apply from: "$rootProject.projectDir/versions.gradle"
   apply plugin: 'java-library'
-  sonar {
-    properties {
-        properties["sonar.host.url"] = 'http://localhost:9000'
-        properties["sonar.verbose"] = "true"
-        properties['sonar.java.source'] = 17
-     }
+
+  apply plugin: 'jacoco'
+
+  java {
+      // Use JDK 21 for compilation, tests, and Javadoc even when Gradle runs on a newer JDK.
+      // This keeps Java 21 compatibility checks reproducible across build environments.
+      toolchain {
+          languageVersion = JavaLanguageVersion.of(21)
+      }
   }
-  apply plugin: 'jacoco'  
+
   test {
     finalizedBy jacocoTestReport
     useJUnitPlatform()
-      testLogging {
-        events "passed", "skipped", "failed"
-      }
+    testLogging {
+      events "passed", "skipped", "failed"
     }
+    jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED', '--add-opens=java.base/java.util=ALL-UNNAMED'
+  }
 
   jacocoTestReport {
     reports {
       xml.required = true
       csv.required = false
     }
-  }   
-  test{
-    jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED', '--add-opens=java.base/java.util=ALL-UNNAMED'
-  }  
+  }
 }
 
 // always run tests when running sonar

@@ -74,7 +74,6 @@ public final class HeaderMapper
             for( String value: values )
             {
                 builder.header( name, value );
-                break;
             }
         }
     }

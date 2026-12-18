@@ -33,6 +33,7 @@ dependencies {
     testImplementation libs.spock_junit4
     testRuntimeOnly libs.byte_buddy
     testRuntimeOnly libs.objenesis
+    testImplementation libs.junit_platform_launcher
 }
 
 
